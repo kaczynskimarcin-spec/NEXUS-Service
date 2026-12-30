@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Building2, Clock, MapPin, Plus, Sparkles } from 'lucide-react'
 import { api, dateTime, deviceName, orderNo, TYPE, useAction, useData, type Dashboard as Summary, type Order } from '../api'
 import { Avatar, ErrorText, Table } from '../ui'
 import DaySchedule from './DaySchedule'
-import VisitMap from './VisitMap'
+
+const VisitMap = lazy(() => import('./VisitMap'))
 
 const hours = (h: number | null) => h === null ? '-'
   : h >= 48 ? `${(h / 24).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} dni`
@@ -78,7 +79,7 @@ export default function Dashboard({ summary, reloadSummary }: { summary?: Summar
       </Table>
     </section>}
 
-    <VisitMap day={day} version={version} />
+    <Suspense><VisitMap day={day} version={version} /></Suspense>
   </>
 }
 

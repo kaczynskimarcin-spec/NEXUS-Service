@@ -53,6 +53,11 @@ services:
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
       NEXUS_API_KEY: ${NEXUS_API_KEY:?}
       MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      IMAP_HOST: ${IMAP_HOST:-imap.gmail.com}
+      IMAP_PORT: ${IMAP_PORT:-993}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-465}
     volumes:
       - n8n:/home/node/.n8n
       - ./n8n:/workflows:ro

@@ -16,14 +16,16 @@ Backend: Java 25, Spring Boot, PostgreSQL. Interfejs: React. Poczta: n8n. Analiz
 ## Poczta (n8n)
 
 1. Otwórz http://localhost:5679 i załóż konto właściciela.
-2. Zaimportuj workflow:
+2. W `.env` wpisz `MAIL_FROM` i `MAIL_PASSWORD` (dla Gmaila hasło aplikacji, dla innej poczty także serwery i porty).
+3. Podłącz skrzynkę:
 
    ```
-   docker compose exec n8n n8n import:workflow --separate --input=/workflows
+   docker compose up -d
+   docker compose exec n8n node /workflows/polacz-poczte.mjs
+   docker compose restart n8n
    ```
 
-3. W "NEXUS: odbiór zgłoszeń" ustaw dane IMAP, a w "NEXUS: wysyłka powiadomień" dane SMTP.
-4. Opublikuj oba workflow.
+W samym n8n nie trzeba nic ustawiać. Ponowne uruchomienie skryptu nadpisuje oba workflow wersją z repozytorium.
 
 Użyj osobnej skrzynki na zgłoszenia: treść każdej nowej wiadomości trafia do OpenAI.
 
@@ -33,8 +35,9 @@ Użyj osobnej skrzynki na zgłoszenia: treść każdej nowej wiadomości trafia 
 - Propozycja terminu: wolne 2 godziny od poniedziałku do piątku, w godzinach pracy technika. Pilne od najbliższej
   pełnej godziny, pozostałe od następnego dnia. Święta trzeba wpisać jako nieobecności.
 - Przypomnienie o przeglądzie wychodzi 14 dni przed terminem, codziennie o 8:00.
-- Mapa wizyt: adresy klientów z aktywnym zleceniem (sam adres, bez nazwy) trafiają do OpenStreetMap Nominatim.
-  Wyłącza to puste `GEOCODING_URL=` w `.env`.
+- Mapa wizyt: adresy klientów z aktywnym zleceniem (sam adres, bez nazwy) trafiają do OpenStreetMap Nominatim,
+  a podkład mapy pochodzi z OpenFreeMap.
+  Ustalanie położenia wyłącza puste `GEOCODING_URL=` w `.env`.
 - Role: administrator (wszystko), koordynator (wszystko poza kontami), technik (tylko własne zatwierdzone zlecenia).
 
 Aplikacja i n8n są dostępne tylko z tego komputera. Aby wpuścić techników i klientów (linki do wycen),

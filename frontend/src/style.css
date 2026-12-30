@@ -83,15 +83,18 @@ header h1:has(+ .today-label) { margin-right: 4px; }
 .now { position: absolute; inset-block: 0; border-left: 2px solid var(--accent); pointer-events: none; }
 .row:nth-child(2) .now::before { content: ''; position: absolute; top: -5px; left: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 
-.map { height: 420px; border-radius: 10px; z-index: 0; font: inherit; }
-.pin { display: grid; place-items: center; border: 2px solid #fff; border-radius: 9px; box-shadow: 0 2px 8px #15121f59; background: var(--card); font-size: .85rem; font-weight: 700; white-space: nowrap; }
-.pin::after { content: ''; position: absolute; top: 100%; border: 6px solid transparent; border-top-color: #fff; }
-.pin.REPAIR { background: var(--orange-soft); }
-.pin.INSPECTION { background: var(--green-soft); }
-.pin.INSTALLATION { background: var(--blue-soft); }
-.pin.PROPOSED { background: var(--accent); color: #fff; }
-.leaflet-popup-content { display: grid; font: 15px/1.5 'Figtree Variable', sans-serif; }
-.leaflet-popup-content a { display: block; }
+.map { height: 460px; border-radius: 12px; overflow: hidden; font: inherit; }
+.pin { padding: 5px 11px; border: 2px solid #fff; border-radius: 10px; box-shadow: 0 3px 10px #15121f40; color: var(--ink); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.pin::after { content: ''; position: absolute; top: 100%; left: calc(50% - 7px); border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
+button.pin.REPAIR { background: var(--orange-soft); }
+button.pin.INSPECTION { background: var(--green-soft); }
+button.pin.INSTALLATION { background: var(--blue-soft); }
+button.pin.PROPOSED { background: var(--accent); color: #fff; }
+.map .maplibregl-popup-content { padding: 14px 34px 14px 16px; border-radius: 12px; box-shadow: 0 6px 24px #15121f33; font: 15px/1.6 'Figtree Variable', sans-serif; }
+.map .maplibregl-popup-content a { display: block; }
+.map .maplibregl-popup-close-button { padding: 4px 10px; background: none; border: 0; color: var(--muted); font-size: 1.2rem; }
+.map .maplibregl-ctrl-group { border-radius: 10px; box-shadow: 0 2px 8px #15121f26; overflow: hidden; }
+.map .maplibregl-ctrl-group button, .map .maplibregl-ctrl-group button:hover:enabled { padding: 0; border-radius: 0; background-color: #fff; }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
 .stats dd { font-size: 1.6rem; font-weight: 700; line-height: 1.3; }
@@ -102,7 +105,7 @@ input, select, textarea { font: inherit; color: var(--ink); padding: 8px 10px; b
 input[type=checkbox] { width: 18px; height: 18px; }
 fieldset { border: 1px solid var(--line); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 8px 20px; }
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 600; padding: 9px 16px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; }
-button:not(.plain, [aria-pressed]):hover:enabled, .button:not(.plain):hover { background: var(--accent-dark); }
+button:not(.plain, .pin, [aria-pressed]):hover:enabled, .button:not(.plain):hover { background: var(--accent-dark); }
 button.plain, .button.plain { background: var(--card); border-color: var(--line); color: var(--ink); }
 button.plain:hover, .button.plain:hover { border-color: var(--accent); }
 button.icon { padding: 9px; }
