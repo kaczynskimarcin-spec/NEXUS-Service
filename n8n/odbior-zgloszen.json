@@ -1,0 +1,39 @@
+{
+  "id": "nexusOdbiorZglosz",
+  "name": "NEXUS: odbiór zgłoszeń",
+  "active": false,
+  "settings": { "executionOrder": "v1", "timezone": "Europe/Warsaw" },
+  "nodes": [
+    {
+      "id": "imap",
+      "name": "Nowa wiadomość",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.2,
+      "position": [0, 0],
+      "parameters": { "mailbox": "INBOX", "postProcessAction": "read", "format": "simple", "options": {} }
+    },
+    {
+      "id": "przekaz",
+      "name": "Przekaż do NEXUS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8080/api/integration/emails",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Api-Key", "value": "={{ $env.NEXUS_API_KEY }}" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messageId: $json.metadata['message-id'] || 'uid-' + $json.attributes.uid + '-' + $json.date, from: $json.from, subject: $json.subject, text: $json.textPlain || ($json.textHtml || '').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ').replace(/<[^>]*>/g, ' ') }) }}",
+        "options": { "timeout": 90000 }
+      }
+    }
+  ],
+  "connections": {
+    "Nowa wiadomość": { "main": [[{ "node": "Przekaż do NEXUS", "type": "main", "index": 0 }]] }
+  }
+}

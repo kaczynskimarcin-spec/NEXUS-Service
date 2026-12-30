@@ -1,0 +1,84 @@
+{
+  "id": "nexusWysylkaPowia",
+  "name": "NEXUS: wysyłka powiadomień",
+  "active": false,
+  "settings": { "executionOrder": "v1", "timezone": "Europe/Warsaw" },
+  "nodes": [
+    {
+      "id": "zegar",
+      "name": "Co minutę",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": { "rule": { "interval": [{ "field": "minutes", "minutesInterval": 1 }] } }
+    },
+    {
+      "id": "pobierz",
+      "name": "Pobierz z kolejki",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8080/api/integration/notifications/claim",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Api-Key", "value": "={{ $env.NEXUS_API_KEY }}" }] },
+        "options": {}
+      }
+    },
+    {
+      "id": "filtr",
+      "name": "Czy jest wiadomość",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [440, 0],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [
+            { "id": "ma-id", "leftValue": "={{ $json.id }}", "rightValue": "", "operator": { "type": "number", "operation": "exists", "singleValue": true } }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "wyslij",
+      "name": "Wyślij e-mail",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [660, 0],
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "fromEmail": "={{ $env.MAIL_FROM }}",
+        "toEmail": "={{ $json.recipient }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body }}",
+        "options": { "appendAttribution": false }
+      }
+    },
+    {
+      "id": "potwierdz",
+      "name": "Oznacz jako wysłane",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 0],
+      "retryOnFail": true,
+      "parameters": {
+        "method": "POST",
+        "url": "=http://backend:8080/api/integration/notifications/{{ $('Czy jest wiadomość').item.json.id }}/sent",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Api-Key", "value": "={{ $env.NEXUS_API_KEY }}" }] },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Co minutę": { "main": [[{ "node": "Pobierz z kolejki", "type": "main", "index": 0 }]] },
+    "Pobierz z kolejki": { "main": [[{ "node": "Czy jest wiadomość", "type": "main", "index": 0 }]] },
+    "Czy jest wiadomość": { "main": [[{ "node": "Wyślij e-mail", "type": "main", "index": 0 }]] },
+    "Wyślij e-mail": { "main": [[{ "node": "Oznacz jako wysłane", "type": "main", "index": 0 }], []] }
+  }
+}

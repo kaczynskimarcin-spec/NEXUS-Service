@@ -1,0 +1,62 @@
+name: nexus-service
+
+services:
+  db:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_DB: nexus
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U nexus
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: backend
+    environment:
+      TZ: Europe/Warsaw
+      DB_URL: jdbc:postgresql://db:5432/nexus
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      NEXUS_API_KEY: ${NEXUS_API_KEY:?}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
+      APP_URL: ${APP_URL:-http://localhost:8090}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: frontend
+    ports:
+      - 127.0.0.1:${APP_PORT:-8090}:80
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.6.8
+    ports:
+      - 127.0.0.1:${N8N_PORT:-5679}:5678
+    environment:
+      GENERIC_TIMEZONE: Europe/Warsaw
+      TZ: Europe/Warsaw
+      N8N_SECURE_COOKIE: "false"
+      # workflow czytają z env klucz do backendu i adres nadawcy
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      NEXUS_API_KEY: ${NEXUS_API_KEY:?}
+      MAIL_FROM: ${MAIL_FROM:-}
+    volumes:
+      - n8n:/home/node/.n8n
+      - ./n8n:/workflows:ro
+    restart: unless-stopped
+
+volumes:
+  db:
+  n8n:
