@@ -83,6 +83,16 @@ header h1:has(+ .today-label) { margin-right: 4px; }
 .now { position: absolute; inset-block: 0; border-left: 2px solid var(--accent); pointer-events: none; }
 .row:nth-child(2) .now::before { content: ''; position: absolute; top: -5px; left: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 
+.map { height: 420px; border-radius: 10px; z-index: 0; font: inherit; }
+.pin { display: grid; place-items: center; border: 2px solid #fff; border-radius: 9px; box-shadow: 0 2px 8px #15121f59; background: var(--card); font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.pin::after { content: ''; position: absolute; top: 100%; border: 6px solid transparent; border-top-color: #fff; }
+.pin.REPAIR { background: var(--orange-soft); }
+.pin.INSPECTION { background: var(--green-soft); }
+.pin.INSTALLATION { background: var(--blue-soft); }
+.pin.PROPOSED { background: var(--accent); color: #fff; }
+.leaflet-popup-content { display: grid; font: 15px/1.5 'Figtree Variable', sans-serif; }
+.leaflet-popup-content a { display: block; }
+
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
 .stats dd { font-size: 1.6rem; font-weight: 700; line-height: 1.3; }
 

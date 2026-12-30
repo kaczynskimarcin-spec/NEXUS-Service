@@ -33,6 +33,8 @@ Użyj osobnej skrzynki na zgłoszenia: treść każdej nowej wiadomości trafia 
 - Propozycja terminu: wolne 2 godziny od poniedziałku do piątku, w godzinach pracy technika. Pilne od najbliższej
   pełnej godziny, pozostałe od następnego dnia. Święta trzeba wpisać jako nieobecności.
 - Przypomnienie o przeglądzie wychodzi 14 dni przed terminem, codziennie o 8:00.
+- Mapa wizyt: adresy klientów z aktywnym zleceniem (sam adres, bez nazwy) trafiają do OpenStreetMap Nominatim.
+  Wyłącza to puste `GEOCODING_URL=` w `.env`.
 - Role: administrator (wszystko), koordynator (wszystko poza kontami), technik (tylko własne zatwierdzone zlecenia).
 
 Aplikacja i n8n są dostępne tylko z tego komputera. Aby wpuścić techników i klientów (linki do wycen),

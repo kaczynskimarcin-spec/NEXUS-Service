@@ -26,6 +26,7 @@ services:
       NEXUS_API_KEY: ${NEXUS_API_KEY:?}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
+      GEOCODING_URL: ${GEOCODING_URL-https://nominatim.openstreetmap.org}
       APP_URL: ${APP_URL:-http://localhost:8090}
     depends_on:
       db:

@@ -12,6 +12,7 @@ export interface User {
 export interface Absence { id: number; userId: number; startsOn: string; endsOn: string }
 export interface Client {
   id: number; name: string; email: string | null; phone: string | null; address: string | null; notes: string | null
+  latitude: number | null; longitude: number | null
 }
 export interface Device {
   id: number; client: Client; category: Category; manufacturer: string; model: string | null

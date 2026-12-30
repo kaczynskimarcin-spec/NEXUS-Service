@@ -4,6 +4,7 @@ import { ArrowRight, Building2, Clock, MapPin, Plus, Sparkles } from 'lucide-rea
 import { api, dateTime, deviceName, orderNo, TYPE, useAction, useData, type Dashboard as Summary, type Order } from '../api'
 import { Avatar, ErrorText, Table } from '../ui'
 import DaySchedule from './DaySchedule'
+import VisitMap from './VisitMap'
 
 const hours = (h: number | null) => h === null ? '-'
   : h >= 48 ? `${(h / 24).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} dni`
@@ -76,6 +77,8 @@ export default function Dashboard({ summary, reloadSummary }: { summary?: Summar
         ))}
       </Table>
     </section>}
+
+    <VisitMap day={day} version={version} />
   </>
 }
 

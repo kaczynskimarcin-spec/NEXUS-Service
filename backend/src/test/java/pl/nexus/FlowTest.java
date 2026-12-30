@@ -33,6 +33,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import pl.nexus.client.Geocoder;
 import pl.nexus.client.InspectionReminders;
 import pl.nexus.order.SlotFinder;
 import pl.nexus.user.AppUser;
@@ -50,6 +51,7 @@ class FlowTest {
     static final HttpServer OPENAI = startOpenAi();
     static volatile Map<String, Object> analysis;
     static volatile String lastPrompt;
+    static final List<String> geocoded = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     @Container
     @ServiceConnection
@@ -69,6 +71,7 @@ class FlowTest {
     static void properties(DynamicPropertyRegistry r) {
         r.add("nexus.openai.url", () -> "http://localhost:" + OPENAI.getAddress().getPort());
         r.add("nexus.openai.key", () -> "test");
+        r.add("nexus.geocoding-url", () -> "");
         r.add("nexus.integration-key", () -> KEY);
         r.add("nexus.admin-email", () -> "admin@nexus.test");
         r.add("nexus.admin-password", () -> "admin-password");
@@ -85,6 +88,14 @@ class FlowTest {
                         Map.of("type", "message", "content", List.of(
                                 Map.of("type", "output_text", "text", m.writeValueAsString(analysis)))))));
                 ex.sendResponseHeaders(analysis == null ? 500 : 200, out.length == 0 ? -1 : out.length);
+                ex.getResponseBody().write(out);
+                ex.close();
+            });
+            s.createContext("/search", ex -> {
+                geocoded.add(ex.getRequestURI().getQuery());
+                byte[] out = "[{\"lat\":\"52.23\",\"lon\":\"20.99\",\"display_name\":\"x\"}]".getBytes();
+                ex.getResponseHeaders().add("Content-Type", "application/json");
+                ex.sendResponseHeaders(200, out.length);
                 ex.getResponseBody().write(out);
                 ex.close();
             });
@@ -240,6 +251,24 @@ class FlowTest {
         ok(call(json("POST", link + "/accept", null).with(csrf())));
         assertThat(call(json("POST", link + "/reject", null).with(csrf())).getStatus()).isEqualTo(409);
         assertThat(ok(admin("GET", "/api/orders/" + order + "/quotes", null)).get(0).get("status").asString()).isEqualTo("ACCEPTED");
+    }
+
+    @Test
+    void addressOfClientWithActiveOrderIsLocatedOnce() throws Exception {
+        Geocoder geocoder = new Geocoder(jdbc, "http://localhost:" + OPENAI.getAddress().getPort());
+        long client = ok(admin("POST", "/api/clients", Map.of("name", "Tajna Nazwa", "address", "Prosta 52 & 1, Łódź"))).get("id").asLong();
+        geocoder.run();
+        assertThat(geocoded).isEmpty(); // brak zlecenia
+        ok(admin("POST", "/api/orders", Map.of("clientId", client, "category", "HVAC", "type", "REPAIR",
+                "urgent", false, "description", "x")));
+        geocoder.run();
+        geocoder.run();
+        assertThat(geocoded).hasSize(1);
+        assertThat(geocoded.getFirst()).contains("q=Prosta 52 & 1, Łódź").doesNotContain("Tajna");
+        assertThat(ok(admin("GET", "/api/clients/" + client, null)).get("latitude").asDouble()).isEqualTo(52.23);
+        ok(admin("PUT", "/api/clients/" + client, Map.of("name", "Tajna Nazwa", "address", "Inna 1")));
+        geocoder.run();
+        assertThat(geocoded).hasSize(2);
     }
 
     @Test

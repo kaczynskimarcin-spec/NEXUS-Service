@@ -13,5 +13,10 @@ public class Client {
     public String phone;
     public String address;
     public String notes;
+    /** Zapisuje je wyłącznie Geocoder. */
+    @Column(insertable = false, updatable = false)
+    public Double latitude;
+    @Column(insertable = false, updatable = false)
+    public Double longitude;
     public LocalDateTime createdAt = LocalDateTime.now();
 }
