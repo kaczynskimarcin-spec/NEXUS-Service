@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
-import { api, ApiError, ROLE, useAction, type User } from './api'
-import { ErrorText, Field } from './ui'
+import { CalendarDays, ClipboardList, HardHat, LayoutGrid, LogOut, Mail, Users, Wrench, type LucideIcon } from 'lucide-react'
+import { api, ApiError, ROLE, useAction, useData, type Dashboard as Summary, type User } from './api'
+import { Avatar, ErrorText, Field } from './ui'
 import Calendar from './pages/Calendar'
 import ClientPage from './pages/ClientPage'
 import Clients from './pages/Clients'
@@ -31,33 +32,48 @@ function Panel() {
   })
   useEffect(() => { load() }, [])
 
+  const office = !!user && user.role !== 'TECHNICIAN'
+  const { pathname } = useLocation()
+  const { data: summary, reload } = useData<Summary>(office ? '/dashboard' : null)
+  useEffect(reload, [pathname, reload])
+
   if (user === undefined) return null
   if (user === null) return <Login onLogin={load} error={error} />
-  const office = user.role !== 'TECHNICIAN'
+  const item = (to: string, Icon: LucideIcon, label: string, count = 0) => (
+    <NavLink to={to} end={to === '/'}><Icon size={20} />{label}{count > 0 && <span className="count">{count}</span>}</NavLink>
+  )
   return (
     <div className="layout">
       <nav>
-        <strong className="brand">NEXUS Service</strong>
-        {office && <NavLink to="/" end>Pulpit</NavLink>}
-        <NavLink to="/zlecenia">Zlecenia</NavLink>
-        <NavLink to="/kalendarz">Kalendarz</NavLink>
+        <Brand />
+        {office && item('/', LayoutGrid, 'Pulpit')}
+        {item('/zlecenia', ClipboardList, 'Zlecenia', summary?.totals.toConfirm)}
+        {item('/kalendarz', CalendarDays, 'Kalendarz')}
         {office && <>
-          <NavLink to="/klienci">Klienci</NavLink>
-          <NavLink to="/przeglady">Przeglądy</NavLink>
-          <NavLink to="/wiadomosci">Wiadomości</NavLink>
-          <NavLink to="/pracownicy">Pracownicy</NavLink>
+          {item('/klienci', Users, 'Klienci')}
+          {item('/przeglady', Wrench, 'Przeglądy')}
+          {item('/wiadomosci', Mail, 'Wiadomości', summary?.totals.emailsToHandle)}
+          {item('/pracownicy', HardHat, 'Zespół')}
         </>}
         <div className="account">
+          <Avatar name={user.fullName} />
           <span>{user.fullName}<small>{ROLE[user.role]}</small></span>
-          <button className="plain" onClick={() => api('/auth/logout', 'POST').finally(() => location.assign('/'))}>Wyloguj</button>
+          <button className="plain icon" aria-label="Wyloguj" title="Wyloguj"
+            onClick={() => api('/auth/logout', 'POST').finally(() => location.assign('/'))}><LogOut size={18} /></button>
         </div>
       </nav>
-      <Page user={user} office={office} />
+      <Page user={user} office={office} summary={summary} reloadSummary={reload} />
     </div>
   )
 }
 
-function Page({ user, office }: { user: User; office: boolean }) {
+const Brand = () => (
+  <div className="brand"><img src="/logo.svg" alt="" width={42} /><span><strong>NEXUS</strong>Service</span></div>
+)
+
+function Page({ user, office, summary, reloadSummary }: {
+  user: User; office: boolean; summary?: Summary; reloadSummary: () => void
+}) {
   const { pathname } = useLocation()
   return (
     <main key={pathname}>
@@ -66,7 +82,7 @@ function Page({ user, office }: { user: User; office: boolean }) {
         <Route path="/zlecenia/:id" element={<OrderPage office={office} />} />
         <Route path="/kalendarz" element={<Calendar user={user} office={office} />} />
         {office && <>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={<Dashboard summary={summary} reloadSummary={reloadSummary} />} />
           <Route path="/klienci" element={<Clients />} />
           <Route path="/klienci/:id" element={<ClientPage />} />
           <Route path="/przeglady" element={<Inspections />} />
@@ -94,7 +110,7 @@ function Login({ onLogin, error }: { onLogin: () => Promise<void>; error: string
         await onLogin()
       })
     }}>
-      <h1>NEXUS Service</h1>
+      <Brand />
       <Field label="E-mail" name="username" type="email" autoComplete="username" required autoFocus />
       <Field label="Hasło" name="password" type="password" autoComplete="current-password" required />
       <ErrorText>{action.error || error}</ErrorText>

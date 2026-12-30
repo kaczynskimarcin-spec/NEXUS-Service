@@ -14,7 +14,7 @@ export default function Staff({ admin }: { admin: boolean }) {
   const close = () => setEditing(undefined)
 
   return <>
-    <header><h1>Pracownicy</h1>{admin && !editing && <button onClick={() => setEditing('new')}>Dodaj pracownika</button>}</header>
+    <header><h1>Zespół</h1>{admin && !editing && <button onClick={() => setEditing('new')}>Dodaj pracownika</button>}</header>
     {editing && <UserForm key={editing === 'new' ? 'new' : editing.id} user={editing === 'new' ? undefined : editing} onCancel={close} onSave={async b => {
       await (editing === 'new' ? api('/users', 'POST', b) : api(`/users/${editing.id}`, 'PUT', b))
       close()

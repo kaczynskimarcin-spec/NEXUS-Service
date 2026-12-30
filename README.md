@@ -11,7 +11,7 @@ Backend: Java 25, Spring Boot, PostgreSQL. Interfejs: React. Poczta: n8n. Analiz
 1. Skopiuj `.env.example` do `.env` i uzupełnij wartości.
 2. `docker compose up -d --build`
 3. Otwórz http://localhost:8090 i zaloguj się kontem z `ADMIN_EMAIL` i `ADMIN_PASSWORD`.
-4. W zakładce Pracownicy dodaj techników wraz z kompetencjami. Bez nich system nie zaproponuje terminu.
+4. W zakładce Zespół dodaj techników wraz z kompetencjami. Bez nich system nie zaproponuje terminu.
 
 ## Poczta (n8n)
 

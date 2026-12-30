@@ -23,6 +23,13 @@ export interface Order {
   description: string; status: OrderStatus; technician: User | null; startsAt: string | null; endsAt: string | null
   workDone: string | null; createdAt: string; startedAt: string | null; completedAt: string | null
 }
+export interface Dashboard {
+  totals: {
+    toConfirm: number; active: number; doneLast30Days: number; avgHoursToComplete: number | null
+    emailsToHandle: number; quotesWaiting: number; inspectionsDue: number; unsentNotifications: number
+  }
+  technicians: { name: string; done: number; avgVisitHours: number | null; planned: number }[]
+}
 export interface Email {
   id: number; sender: string; subject: string; body: string; receivedAt: string
   status: 'NEW' | 'PROCESSED' | 'IGNORED' | 'FAILED'; error: string | null; orderId: number | null
@@ -77,12 +84,13 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   return (text ? JSON.parse(text) : undefined) as T
 }
 
-/** Pobiera dane i pozwala je odświeżyć po zmianie. */
-export function useData<T>(path: string) {
+/** Pobiera dane i pozwala je odświeżyć po zmianie. Ścieżka null oznacza: nie pobieraj. */
+export function useData<T>(path: string | null) {
   const [data, setData] = useState<T>()
   const [error, setError] = useState('')
   const [version, setVersion] = useState(0)
   useEffect(() => {
+    if (path === null) return
     let current = true
     api<T>(path).then(
       d => { if (current) { setData(d); setError('') } },
