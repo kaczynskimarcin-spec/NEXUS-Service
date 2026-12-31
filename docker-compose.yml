@@ -54,6 +54,7 @@ services:
       NEXUS_API_KEY: ${NEXUS_API_KEY:?}
       MAIL_FROM: ${MAIL_FROM:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SUBJECT: ${MAIL_SUBJECT:-}
       IMAP_HOST: ${IMAP_HOST:-imap.gmail.com}
       IMAP_PORT: ${IMAP_PORT:-993}
       SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}

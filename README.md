@@ -16,7 +16,7 @@ Backend: Java 25, Spring Boot, PostgreSQL. Interfejs: React. Poczta: n8n. Analiz
 ## Poczta (n8n)
 
 1. Otwórz http://localhost:5679 i załóż konto właściciela.
-2. W `.env` wpisz `MAIL_FROM` i `MAIL_PASSWORD` (dla Gmaila hasło aplikacji, dla innej poczty także serwery i porty).
+2. W `.env` wpisz `MAIL_FROM` i `MAIL_PASSWORD` (dla Gmaila hasło aplikacji, dla innej poczty także serwery i porty). Jeśli skrzynka służy też do prywatnej poczty, ustaw `MAIL_SUBJECT`, np. `NEXUS`: odbierane będą tylko maile z tym słowem w temacie.
 3. Podłącz skrzynkę:
 
    ```

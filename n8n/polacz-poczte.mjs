@@ -28,6 +28,10 @@ try {
     for (const node of workflow.nodes) {
       const c = { 'n8n-nodes-base.emailReadImap': imap, 'n8n-nodes-base.emailSend': smtp }[node.type]
       if (c) node.credentials = { [c.type]: { id: c.id, name: c.name } }
+      // przy skrzynce używanej też prywatnie: pobieraj tylko maile z tym słowem w temacie
+      if (c === imap && env.MAIL_SUBJECT) {
+        node.parameters.options.customEmailConfig = JSON.stringify(['UNSEEN', ['SUBJECT', env.MAIL_SUBJECT]])
+      }
     }
     n8n('import:workflow', save(file, workflow))
     const out = String(n8n('publish:workflow', `--id=${workflow.id}`))
