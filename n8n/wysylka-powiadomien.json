@@ -44,19 +44,33 @@
       }
     },
     {
+      "id": "logo",
+      "name": "Logo do stopki",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [660, 0],
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "logo",
+        "binaryPropertyName": "logo",
+        "options": { "fileName": "nexus.png", "mimeType": "image/png" }
+      }
+    },
+    {
       "id": "wyslij",
       "name": "Wyślij e-mail",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
-      "position": [660, 0],
+      "position": [880, 0],
       "onError": "continueErrorOutput",
       "parameters": {
         "fromEmail": "={{ $env.MAIL_FROM }}",
-        "toEmail": "={{ $json.recipient }}",
-        "subject": "={{ $json.subject }}",
-        "emailFormat": "text",
-        "text": "={{ $json.body }}",
-        "options": { "appendAttribution": false }
+        "toEmail": "={{ $('Czy jest wiadomość').item.json.recipient }}",
+        "subject": "={{ $('Czy jest wiadomość').item.json.subject }}",
+        "emailFormat": "both",
+        "text": "={{ $('Czy jest wiadomość').item.json.body }}",
+        "html": "={{ $('Czy jest wiadomość').item.json.html }}",
+        "options": { "appendAttribution": false, "attachments": "logo" }
       }
     },
     {
@@ -64,7 +78,7 @@
       "name": "Oznacz jako wysłane",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [880, 0],
+      "position": [1100, 0],
       "retryOnFail": true,
       "parameters": {
         "method": "POST",
@@ -78,7 +92,8 @@
   "connections": {
     "Co minutę": { "main": [[{ "node": "Pobierz z kolejki", "type": "main", "index": 0 }]] },
     "Pobierz z kolejki": { "main": [[{ "node": "Czy jest wiadomość", "type": "main", "index": 0 }]] },
-    "Czy jest wiadomość": { "main": [[{ "node": "Wyślij e-mail", "type": "main", "index": 0 }]] },
+    "Czy jest wiadomość": { "main": [[{ "node": "Logo do stopki", "type": "main", "index": 0 }]] },
+    "Logo do stopki": { "main": [[{ "node": "Wyślij e-mail", "type": "main", "index": 0 }]] },
     "Wyślij e-mail": { "main": [[{ "node": "Oznacz jako wysłane", "type": "main", "index": 0 }], []] }
   }
 }

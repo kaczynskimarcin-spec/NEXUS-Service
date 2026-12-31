@@ -84,6 +84,17 @@ public class EmailService {
         }
     }
 
+    /** Zlecenie utworzone z wiadomości zostaje. */
+    public void delete(Long id) {
+        tx.executeWithoutResult(s -> {
+            IncomingEmail email = emails.lock(id).orElseThrow(Errors::notFound);
+            if (email.status == Status.NEW) { // n8n ponowiłby dostarczenie i wiadomość by wróciła
+                throw Errors.conflict("Trwa analiza tej wiadomości, spróbuj za chwilę");
+            }
+            emails.delete(email);
+        });
+    }
+
     private IncomingEmail apply(Long id, Analysis a) {
         IncomingEmail email = emails.lock(id).orElseThrow(Errors::notFound);
         if (email.orderId != null) {

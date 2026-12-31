@@ -70,8 +70,11 @@ public class QuoteController {
         notifications.send(o.client.email, "Wycena do zlecenia " + OrderService.number(o), """
                 Dzień dobry,
 
-                przygotowaliśmy wycenę na kwotę %s zł brutto.
-                Szczegóły oraz akceptacja: %s/wycena/%s
+                przygotowaliśmy dla Państwa wycenę.
+
+                Kwota brutto: %s zł
+
+                Zobacz wycenę: %s/wycena/%s
                 """.formatted(q.getGross().toPlainString().replace('.', ','), appUrl, q.token));
         return q;
     }

@@ -125,6 +125,7 @@ class FlowTest {
         long device = ok(admin("POST", "/api/clients/" + client + "/devices", Map.of("category", "HVAC",
                 "manufacturer", "Mitsubishi", "inspectionIntervalMonths", 12, "nextInspectionOn", "2020-01-01"))).get("id").asLong();
         analysis = analysis(true, device);
+        analysis.put("summary", "Klimatyzacja nie chłodzi <b>");
 
         assertThat(ok(email("m1")).get("status").asString()).isEqualTo("PROCESSED");
         ok(email("m1")); // ponowne dostarczenie
@@ -147,6 +148,9 @@ class FlowTest {
         JsonNode mails = ok(integration("/api/integration/notifications/claim", null));
         assertThat(mails.valueStream().map(m -> m.get("recipient").asString()))
                 .containsExactlyInAnyOrder("biuro@firma.pl", "jan@nexus.test");
+        assertThat(mails.valueStream().map(m -> m.get("html").asString())).allSatisfy(html -> assertThat(html)
+                .contains("cid:logo", "Termin</td>", "Klimatyzacja nie chłodzi &lt;b&gt;").doesNotContain("<b>"));
+        assertThat(mails.get(0).get("logo").asString()).startsWith("iVBOR"); // PNG
         assertThat(ok(integration("/api/integration/notifications/claim", null)).size()).isZero();
 
         AppUser other = technician("ola@nexus.test", Category.PV);
@@ -199,6 +203,14 @@ class FlowTest {
         analysis = analysis(false, null);
         assertThat(ok(email("m3")).get("status").asString()).isEqualTo("IGNORED");
         assertThat(ok(admin("GET", "/api/orders", null)).size()).isEqualTo(1);
+
+        // usunięcie wiadomości nie usuwa zlecenia
+        String mail = "/api/emails/" + failed.get("id").asLong();
+        assertThat(as(jan, "DELETE", mail, null).getStatus()).isEqualTo(403);
+        ok(admin("DELETE", mail, null));
+        assertThat(admin("DELETE", mail, null).getStatus()).isEqualTo(404);
+        assertThat(ok(admin("GET", "/api/emails", null)).size()).isEqualTo(1);
+        assertThat(ok(admin("GET", "/api/orders", null)).size()).isEqualTo(1);
     }
 
     @Test
@@ -231,6 +243,11 @@ class FlowTest {
         assertThat(slots.find(Category.HVAC, true, fridayEvening.with(LocalTime.of(9, 5))).orElseThrow().startsAt())
                 .isEqualTo(LocalDateTime.of(2030, 1, 4, 10, 0));
         assertThat(slots.find(Category.PV, true, fridayEvening)).isEmpty();
+        // święta: Nowy Rok 2027 (piątek), Poniedziałek Wielkanocny 2027, Boże Ciało 2027
+        for (var e : Map.of("2026-12-31", "2027-01-04", "2027-03-26", "2027-03-30", "2027-05-26", "2027-05-28").entrySet()) {
+            assertThat(slots.find(Category.HVAC, false, LocalDate.parse(e.getKey()).atTime(10, 0)).orElseThrow().startsAt())
+                    .isEqualTo(LocalDate.parse(e.getValue()).atTime(8, 0));
+        }
     }
 
     @Test

@@ -32,6 +32,11 @@ class MailController {
         return service.process(id);
     }
 
+    @DeleteMapping("/emails/{id}")
+    void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
+
     // --- wywoływane przez n8n ---
 
     @PostMapping("/integration/emails")

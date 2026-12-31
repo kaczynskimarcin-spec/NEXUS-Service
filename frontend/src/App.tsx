@@ -86,7 +86,7 @@ function Page({ user, office, summary, reloadSummary }: {
           <Route path="/klienci" element={<Clients />} />
           <Route path="/klienci/:id" element={<ClientPage />} />
           <Route path="/przeglady" element={<Inspections />} />
-          <Route path="/wiadomosci" element={<Emails />} />
+          <Route path="/wiadomosci" element={<Emails onChange={reloadSummary} />} />
           <Route path="/pracownicy" element={<Staff admin={user.role === 'ADMIN'} />} />
         </>}
         <Route path="*" element={<Navigate to={office ? '/' : '/zlecenia'} replace />} />
@@ -105,7 +105,8 @@ function Login({ onLogin, error }: { onLogin: () => Promise<void>; error: string
         await api('/auth/login', 'POST', new URLSearchParams({
           username: String(f.get('username')), password: String(f.get('password')),
         })).catch((err: ApiError) => {
-          throw err.status === 401 ? new Error('Niepoprawny e-mail lub hasło') : err
+          throw err.status === 401 ? new Error('Niepoprawny e-mail lub hasło')
+            : err.status === 429 ? new Error('Zbyt wiele prób logowania, odczekaj minutę') : err
         })
         await onLogin()
       })

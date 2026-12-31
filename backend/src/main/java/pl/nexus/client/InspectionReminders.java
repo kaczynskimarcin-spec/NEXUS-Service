@@ -29,6 +29,7 @@ public class InspectionReminders {
                     Dzień dobry,
 
                     termin przeglądu urządzenia %s%s przypada %s.
+
                     Aby umówić wizytę, prosimy odpowiedzieć na tę wiadomość.
                     """.formatted(d.label(), d.location == null ? "" : " (" + d.location + ")",
                     d.nextInspectionOn.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))));

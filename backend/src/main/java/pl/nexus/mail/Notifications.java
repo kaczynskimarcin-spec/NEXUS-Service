@@ -1,7 +1,10 @@
 package pl.nexus.mail;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.List;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -9,12 +12,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class Notifications {
 
-    public record Message(Long id, String recipient, String subject, String body) {}
+    private record Queued(Long id, String recipient, String subject, String body) {}
+
+    /** Logo (PNG w base64) n8n osadza w treści maila jako cid:logo. */
+    public record Message(Long id, String recipient, String subject, String body, String html, String logo) {}
 
     private final JdbcClient jdbc;
+    private final String logo;
 
-    Notifications(JdbcClient jdbc) {
+    Notifications(JdbcClient jdbc) throws IOException {
         this.jdbc = jdbc;
+        this.logo = Base64.getEncoder().encodeToString(new ClassPathResource("mail-logo.png").getContentAsByteArray());
     }
 
     public void send(String recipient, String subject, String body) {
@@ -35,7 +43,9 @@ public class Notifications {
                     order by id limit 20 for update skip locked)
                 returning id, recipient, subject, body""")
                 .param("now", now).param("oldest", now.minusDays(3)).param("stale", now.minusMinutes(15))
-                .query(Message.class).list();
+                .query(Queued.class).stream()
+                .map(q -> new Message(q.id, q.recipient, q.subject, q.body.strip() + "\n\n-- \nNEXUS Service\n",
+                        MailHtml.render(q.subject, q.body), logo)).toList();
     }
 
     void markSent(Long id) {

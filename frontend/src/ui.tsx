@@ -21,9 +21,9 @@ export function Select({ label, name, options, value, empty, onChange }: {
 
 export const Status = ({ value }: { value: OrderStatus }) => <span className={`badge ${value}`}>{STATUS[value]}</span>
 
-export const Avatar = ({ name }: { name: string }) => (
-  <span className="avatar" aria-hidden="true">{name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}</span>
-)
+export const initials = (name: string) => name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()
+
+export const Avatar = ({ name }: { name: string }) => <span className="avatar" aria-hidden="true">{initials(name)}</span>
 
 export const ErrorText = ({ children }: { children?: ReactNode }) =>
   children ? <p className="error" role="alert">{children}</p> : null

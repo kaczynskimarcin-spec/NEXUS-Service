@@ -119,19 +119,25 @@ public class OrderService {
                 Dzień dobry,
 
                 potwierdzamy wizytę serwisową %s.
+
                 Termin: %s
                 Technik: %s%s
+                Adres: %s
                 Zakres: %s
                 """.formatted(number(o), when, o.technician.fullName,
-                o.technician.phone == null ? "" : ", tel. " + o.technician.phone, o.description));
+                o.technician.phone == null ? "" : ", tel. " + o.technician.phone, orDash(o.client.address), o.description));
         notifications.send(o.technician.email, "Nowe zlecenie " + number(o) + ", " + when, """
-                Zlecenie: %s%s
+                Dzień dobry,
+
+                masz nowe zlecenie%s.
+
+                Zlecenie: %s
                 Termin: %s
                 Klient: %s, tel. %s
                 Adres: %s
                 Urządzenie: %s
                 Opis: %s
-                """.formatted(number(o), o.urgent ? " (PILNE)" : "", when, o.client.name, orDash(o.client.phone),
+                """.formatted(o.urgent ? ", PILNE" : "", number(o), when, o.client.name, orDash(o.client.phone),
                 orDash(o.client.address), o.device == null ? "-" : o.device.label(), o.description));
         return o;
     }

@@ -41,6 +41,20 @@ services:
       - backend
     restart: unless-stopped
 
+  # tylko na serwerze: docker compose --profile https up -d
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to frontend:80
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      - frontend
+    restart: unless-stopped
+
   n8n:
     image: docker.n8n.io/n8nio/n8n:3.6.8
     ports:
@@ -67,3 +81,4 @@ services:
 volumes:
   db:
   n8n:
+  caddy:

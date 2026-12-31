@@ -45,7 +45,8 @@ public class SlotFinder {
 
         for (int i = 0; i <= DAYS_AHEAD; i++) {
             LocalDate day = earliest.toLocalDate().plusDays(i);
-            if (day.getDayOfWeek() == DayOfWeek.SATURDAY || day.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            if (day.getDayOfWeek() == DayOfWeek.SATURDAY || day.getDayOfWeek() == DayOfWeek.SUNDAY
+                    || Holidays.contains(day)) {
                 continue;
             }
             Slot best = null;
