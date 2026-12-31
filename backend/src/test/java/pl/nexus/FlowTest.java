@@ -151,7 +151,10 @@ class FlowTest {
         assertThat(mails.valueStream().map(m -> m.get("html").asString())).allSatisfy(html -> assertThat(html)
                 .contains("cid:logo", "Termin</td>", "Klimatyzacja nie chłodzi &lt;b&gt;").doesNotContain("<b>"));
         assertThat(mails.get(0).get("logo").asString()).startsWith("iVBOR"); // PNG
-        assertThat(ok(integration("/api/integration/notifications/claim", null)).size()).isZero();
+        // n8n pyta co minutę: kolejne odpytania nie mogą zająć całej puli połączeń (10)
+        for (int i = 0; i < 12; i++) {
+            assertThat(ok(integration("/api/integration/notifications/claim", null)).size()).isZero();
+        }
 
         AppUser other = technician("ola@nexus.test", Category.PV);
         assertThat(as(other, "POST", path + "/start", null).getStatus()).isEqualTo(404);

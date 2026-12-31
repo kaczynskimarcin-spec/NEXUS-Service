@@ -43,7 +43,7 @@ public class Notifications {
                     order by id limit 20 for update skip locked)
                 returning id, recipient, subject, body""")
                 .param("now", now).param("oldest", now.minusDays(3)).param("stale", now.minusMinutes(15))
-                .query(Queued.class).stream()
+                .query(Queued.class).list().stream()
                 .map(q -> new Message(q.id, q.recipient, q.subject, q.body.strip() + "\n\n-- \nNEXUS Service\n",
                         MailHtml.render(q.subject, q.body), logo)).toList();
     }
