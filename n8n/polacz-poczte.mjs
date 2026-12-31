@@ -31,7 +31,8 @@ try {
     }
     n8n('import:workflow', save(file, workflow))
     const out = String(n8n('publish:workflow', `--id=${workflow.id}`))
-    if (/cannot publish|failed/i.test(out)) throw new Error(out)
+    // "Failed to record an activity entry" dotyczy tylko dziennika n8n, publikacja się udała
+    if (/cannot publish|failed(?! to record an activity)/i.test(out)) throw new Error(out)
   }
   console.log('Skrzynka podłączona. Uruchom jeszcze: docker compose restart n8n')
 } finally {
