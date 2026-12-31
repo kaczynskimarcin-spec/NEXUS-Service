@@ -8,6 +8,42 @@ Backend: Java 25, Spring Boot, PostgreSQL. Interfejs: React. Poczta: n8n. Analiz
 
 Obsługa na co dzień: [INSTRUKCJA.md](INSTRUKCJA.md).
 
+![Pulpit: zlecenia do zatwierdzenia, sugerowany technik i harmonogram zespołu](docs/screeny/pulpit.png)
+
+Osoby, firmy i zlecenia na zrzutach są przykładowe.
+
+## Od maila do wizyty
+
+**1. Klient pisze maila.** AI odczytuje, czego dotyczy, i tworzy zlecenie. Oferty i newslettery są odkładane na bok.
+
+![Wiadomości z odczytanym zgłoszeniem](docs/screeny/wiadomosci.png)
+
+**2. System proponuje technika i termin.** Koordynator zatwierdza jednym kliknięciem albo zmienia propozycję.
+
+![Zlecenie czekające na zatwierdzenie](docs/screeny/zlecenie.png)
+
+**3. Wizyta trafia do kalendarza i na mapę.** Po najechaniu na pinezkę widać technika, jego telefon, kompetencje i godziny pracy.
+
+![Kalendarz zespołu](docs/screeny/kalendarz.png)
+
+![Mapa wizyt z danymi technika](docs/screeny/mapa.png)
+
+**4. Technik prowadzi zlecenie na telefonie,** a po zakończeniu powstaje protokół PDF.
+
+<img src="docs/screeny/technik.png" width="300" alt="Zlecenie na telefonie technika">
+
+## Powiadomienia e-mail
+
+| Klient: potwierdzenie wizyty | Technik: nowe zlecenie |
+|---|---|
+| <img src="docs/screeny/mail-klient.png" alt="Mail z potwierdzeniem wizyty dla klienta"> | <img src="docs/screeny/mail-technik.png" alt="Mail o nowym zleceniu dla technika"> |
+
+| Klient: wycena | Strona po kliknięciu "Zobacz wycenę" |
+|---|---|
+| <img src="docs/screeny/mail-wycena.png" alt="Mail z wyceną dla klienta"> | <img src="docs/screeny/wycena.png" alt="Strona, na której klient akceptuje lub odrzuca wycenę"> |
+
+W tym samym wyglądzie wychodzą też odwołania wizyt i przypomnienia o przeglądach.
+
 ## Uruchomienie
 
 1. Skopiuj `.env.example` do `.env` i uzupełnij wartości.
