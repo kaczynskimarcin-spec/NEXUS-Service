@@ -256,7 +256,7 @@ class FlowTest {
     @Test
     void addressOfClientWithActiveOrderIsLocatedOnce() throws Exception {
         Geocoder geocoder = new Geocoder(jdbc, "http://localhost:" + OPENAI.getAddress().getPort());
-        long client = ok(admin("POST", "/api/clients", Map.of("name", "Tajna Nazwa", "address", "Prosta 52 & 1, Łódź"))).get("id").asLong();
+        long client = ok(admin("POST", "/api/clients", Map.of("name", "Tajna Nazwa", "address", "ul. Prosta 52 & 1, Łódź"))).get("id").asLong();
         geocoder.run();
         assertThat(geocoded).isEmpty(); // brak zlecenia
         ok(admin("POST", "/api/orders", Map.of("clientId", client, "category", "HVAC", "type", "REPAIR",

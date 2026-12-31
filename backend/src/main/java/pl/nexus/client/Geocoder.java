@@ -39,6 +39,11 @@ public class Geocoder {
                 .defaultHeader("User-Agent", "service-visit-map/1.0").build();
     }
 
+    /** Nominatim często nie znajduje adresu z "ul.", a bez tego skrótu tak. */
+    static String query(String address) {
+        return address.replaceAll("(?iU)\\b(ul\\.|ulica\\s)\\s*", "").strip();
+    }
+
     @Scheduled(initialDelay = 10_000, fixedDelay = 30_000)
     public void run() throws InterruptedException {
         if (!enabled) {
@@ -54,7 +59,7 @@ public class Geocoder {
         for (Address a : missing) {
             try {
                 Place[] found = http.get().uri(u -> u.path("/search").queryParam("format", "jsonv2")
-                                .queryParam("limit", 1).queryParam("countrycodes", "pl").queryParam("q", "{q}").build(a.address()))
+                                .queryParam("limit", 1).queryParam("countrycodes", "pl").queryParam("q", "{q}").build(query(a.address())))
                         .retrieve().body(Place[].class);
                 Place place = found == null || found.length == 0 ? null : found[0];
                 // warunek na adres: mógł się zmienić w trakcie zapytania
